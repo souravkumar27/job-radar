@@ -56,6 +56,7 @@ exclude_title:
   - "software"
   - "developer"
   - "engineer"            # note: "sales engineer" is also dropped on purpose
+  - "engineering"
   - "sde"
   - "devops"
   - "data scientist"
@@ -138,6 +139,7 @@ title_penalties:
   - {pattern: '\b(senior|sr)\b.*\b(manager|lead)\b', points: -2, why: "senior manager level"}
   - {pattern: '\b(regional|national|zonal|group|major)\b.*\b(manager|lead)\b', points: -1.5, why: "regional / national level (usually 6+ yrs)"}
   - {pattern: '\bwalk[- ]?in\b', points: -1.5, why: "walk-in drive"}
+  - {pattern: '\b(sm|agm|dgm|gm|avp)\b|sm/d', points: -2.5, why: "senior grade in title"}
   - {pattern: '\b(junior|jr)\b', points: -1, why: "junior title"}
 # Company names that suggest a recruitment agency rather than the employer.
 agency_pattern: '(recruit|staffing|manpower|placement|hr advisory|hr solutions|talent|consultancy services|career)'

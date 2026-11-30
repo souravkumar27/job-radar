@@ -125,7 +125,7 @@ function draw(){
           ${j.repost ? `<span class="chip warn">repost</span>` : ""}
           ${j.salary ? `<span class="chip">${esc(j.salary)}</span>` : ""}
           ${j.applicants ? `<span class="chip">${esc(j.applicants)}</span>` : ""}
-          ${j.why.filter(w => !(fresh && w.startsWith("posted <"))).map(w => `<span class="chip">${esc(w)}</span>`).join("")}
+          ${j.why.filter(w => !w.startsWith("posted <")).map(w => `<span class="chip">${esc(w)}</span>`).join("")}
           <span class="chip">via ${esc(j.sources.join(" + "))}</span>
         </div>
         <div class="actions">
