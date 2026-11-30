@@ -1,0 +1,292 @@
+# Job Radar config for Sourav Kumar (IIFT MBA-IB '27).
+# Edit this file to change what the radar looks for. No code changes needed.
+
+profile:
+  experience_years: 2          # pre-MBA work experience
+  max_experience_asked: 4      # drop roles asking for more than this (min of the range)
+  min_salary_lpa: 15           # used only when a posting states pay
+
+# Role families: a job title must hit at least one of these to be kept.
+# weight = how much a title match adds to the 1-10 score.
+role_families:
+  sales_kam_presales:
+    label: "Sales / KAM / pre-sales"
+    weight: 4
+    title_terms: ["key account", "account manager", "account executive", "business development",
+                  "pre-sales", "presales", "pre sales", "solutions consultant", "solution consultant",
+                  "enterprise sales", "inside sales manager", "area sales manager", "sales manager",
+                  "territory manager", "channel sales", "partnerships", "commercial excellence",
+                  "sales strategy", "go-to-market", "gtm"]
+  mt_rotational:
+    label: "Management trainee"
+    weight: 4
+    title_terms: ["management trainee", "graduate trainee", "young leader", "leadership program",
+                  "leadership programme", "rotational", "mba trainee", "management associate",
+                  "general management", "officer trainee", "executive trainee"]
+  strategy_consulting:
+    label: "Strategy / consulting"
+    weight: 4
+    title_terms: ["strategy", "strategic", "business analyst", "business operations", "bizops",
+                  "founder's office", "founders office", "chief of staff", "associate consultant",
+                  "consultant", "corporate development", "business finance", "business planning",
+                  "transformation", "revenue operations", "growth"]
+  marketing:
+    label: "Marketing"
+    weight: 4
+    title_terms: ["brand manager", "assistant brand", "associate brand", "product marketing",
+                  "marketing manager", "marketing associate", "category manager", "category management",
+                  "trade marketing", "consumer insights", "market research", "digital marketing manager"]
+  finance_trade:
+    label: "Finance / trade"
+    weight: 3.5
+    title_terms: ["commodity", "commodities", "trader", "trading", "treasury", "trade finance",
+                  "export", "import", "international business", "global sourcing", "sourcing",
+                  "procurement", "supply chain", "credit analyst", "relationship manager",
+                  "risk analyst", "market risk", "fx", "forex", "investment analyst",
+                  "equity research", "financial analyst", "fp&a"]
+  business_product:
+    label: "Business product / ops"
+    weight: 3
+    title_terms: ["product manager", "associate product manager", "program manager",
+                  "product analyst", "business product", "category lead", "operations manager"]
+
+# Anything matching these in the TITLE is dropped (tech roles, wrong seniority, internships).
+# Matching is on whole words, case-insensitive.
+exclude_title:
+  - "software"
+  - "developer"
+  - "engineer"            # note: "sales engineer" is also dropped on purpose
+  - "sde"
+  - "devops"
+  - "data scientist"
+  - "data engineer"
+  - "machine learning"
+  - "ml"
+  - "qa"
+  - "tester"
+  - "full stack"
+  - "frontend"
+  - "backend"
+  - "architect"
+  - "sap"
+  - "oracle"
+  - "servicenow"
+  - "technical"
+  - "functional consultant"
+  - "implementation"
+  - "cybersecurity"
+  - "security analyst"
+  - "intern"
+  - "internship"
+  - "apprentice"
+  - "director"
+  - "vice president"
+  - "vp"
+  - "avp"
+  - "head"
+  - "general manager"
+  - "senior manager"
+  - "sr. manager"
+  - "sr manager"
+  - "principal"
+  - "telecaller"
+  - "tele caller"
+  - "telesales"
+  - "bpo"
+  - "customer support"
+  - "customer service"
+  - "collection"
+  - "recruiter"
+  - "talent acquisition"
+  - "hr"
+  - "human resources"
+  - "teacher"
+  - "faculty"
+  - "nurse"
+  - "accountant"
+  - "chartered accountant"
+  - "company secretary"
+  - "legal"
+  - "driver"
+  - "delivery"
+
+# Companies known for commission-only door-to-door "management trainee" ads, plus mass recruiters.
+# Add any company you never want to see.
+blocked_companies:
+  - "reign sales group"
+  - "chain reaction co"
+  - "chain reaction"
+  - "india sme forum"
+  - "the elite group"
+  - "apex sales"
+  - "nexus marketing"
+  - "teleperformance"
+  - "concentrix"
+  - "byju"
+blocked_phrases:              # dropped if found in title or description
+  - "commission only"
+  - "commission-only"
+  - "no experience necessary"
+  - "door to door"
+  - "door-to-door"
+  - "registration fee"
+  - "security deposit"
+
+# Penalties for patterns that usually mean the pay or level is wrong (regex, on the title).
+title_penalties:
+  - {pattern: '\b(business development|sales|marketing|export sales|export import|bd|import export)\s+executive\b', points: -2.5, why: "executive-level title (often under 10 LPA)"}
+  - {pattern: '\b(senior|sr)\b.*\b(manager|lead)\b', points: -2, why: "senior manager level"}
+  - {pattern: '\b(regional|national|zonal|group|major)\b.*\b(manager|lead)\b', points: -1.5, why: "regional / national level (usually 6+ yrs)"}
+  - {pattern: '\bwalk[- ]?in\b', points: -1.5, why: "walk-in drive"}
+  - {pattern: '\b(junior|jr)\b', points: -1, why: "junior title"}
+# Company names that suggest a recruitment agency rather than the employer.
+agency_pattern: '(recruit|staffing|manpower|placement|hr advisory|hr solutions|talent|consultancy services|career)'
+
+# Large, well-paying employers beyond the watchlist (+1 "known employer"). Add freely.
+known_employers: ["ibm", "hp", "hewlett packard", "dell", "lenovo", "google", "meta", "whatsapp", "amazon",
+  "apple", "adobe", "oracle", "intel", "qualcomm", "nvidia", "boston scientific", "abbott", "pfizer",
+  "johnson and johnson", "ge healthcare", "philips", "medtronic", "honeywell", "abb", "bosch", "3m",
+  "procter and gamble", "p and g", "unilever", "diageo", "heineken", "coca cola", "kellogg", "danone",
+  "loreal", "trafigura", "glencore", "vitol", "olam", "wilmar", "louis dreyfus", "bunge", "adm",
+  "maersk", "dhl", "kuehne nagel", "ups", "fedex", "genpact", "optum", "unitedhealth", "american express",
+  "jp morgan", "goldman sachs", "morgan stanley", "citi", "hsbc", "standard chartered", "barclays",
+  "deutsche bank", "ubs", "bnp paribas", "bdo", "grant thornton", "euromonitor", "nielsen", "kantar",
+  "gartner", "bain", "mckinsey", "bcg", "kearney", "zs associates", "zs", "tata", "reliance", "adani",
+  "aditya birla", "vedanta", "larsen and toubro", "l and t", "bajaj", "tvs", "maruti", "hyundai",
+  "toyota", "honda", "dabur", "emami", "jyothy", "zydus", "sun pharma", "cipla", "lupin", "dr reddy",
+  "zepto", "swiggy", "zomato", "eternal", "urban company", "razorpay", "phonepe", "paytm", "flipkart",
+  "myntra", "nykaa", "lenskart", "ola", "uber", "rapido", "meesho", "cred", "groww", "zerodha",
+  "tally solutions", "freshworks", "zoho", "infoedge", "naukri", "makemytrip", "oyo", "icici bank",
+  "hdfc bank", "axis bank", "kotak", "yes bank", "sbi", "state bank", "american express", "visa",
+  "mastercard", "schneider", "siemens", "cummins", "asian paints", "pidilite", "berger", "havells",
+  "polycab", "ultratech", "ambuja", "acc", "shree cement", "jsw", "tata steel", "hindalco", "vedanta"]
+
+locations:
+  priority: ["bengaluru", "bangalore", "kolkata"]
+  ok: ["mumbai", "navi mumbai", "thane", "gurugram", "gurgaon", "delhi", "new delhi", "noida",
+       "hyderabad", "pune", "chennai", "ahmedabad", "india", "remote", "hybrid"]
+
+# Words in the title or description that suggest the role is meant for MBAs at your level.
+mba_signals: ["mba", "pgdm", "post graduate", "postgraduate", "tier 1", "tier-1", "b-school",
+              "management graduate", "0-2 years", "0 - 2 years", "1-3 years", "1 - 3 years",
+              "2-4 years", "2 - 4 years", "campus", "freshers mba"]
+
+# ---------------------------------------------------------------- sources
+linkedin:
+  enabled: true
+  location: "India"
+  experience_levels: "2,3"     # 2 = entry, 3 = associate
+  window_hours_fast: 6         # hourly runs look this far back
+  window_hours_full: 72        # the daily sweep looks this far back
+  pages_per_query: 2           # 10 jobs per page
+  delay_seconds: [2.5, 5.0]    # random pause between requests (stay polite, avoid blocks)
+  fetch_descriptions_top_n: 12 # open the full posting for the best N new jobs per run
+  queries:
+    - '("key account manager" OR "key account executive" OR "business development manager" OR "pre-sales" OR presales OR "solutions consultant" OR "enterprise sales") NOT intern'
+    - '("management trainee" OR "graduate trainee" OR "young leader" OR "leadership program") AND MBA'
+    - '("strategy" OR "business analyst" OR "business operations" OR "founder''s office" OR "associate consultant") AND MBA'
+    - '("assistant brand manager" OR "associate brand manager" OR "product marketing" OR "marketing manager" OR "category manager") AND MBA'
+    - '("commodity" OR "commodities" OR "trade finance" OR treasury OR "international business" OR export) AND (analyst OR associate OR manager)'
+    - '("growth manager" OR "business product" OR "program manager" OR "product analyst") AND MBA'
+  city_queries:                # extra runs for priority cities, broader terms
+    Bengaluru: '(MBA OR "management trainee" OR "key account" OR "business development" OR strategy)'
+    Kolkata: '(MBA OR "management trainee" OR "key account" OR "business development" OR strategy OR export)'
+
+# Watchlist: companies tracked directly. "ats" entries were tested on 30 Nov 2026 and responded.
+# Companies without an ats entry are swept through LinkedIn by name once a day.
+# ats types: greenhouse | lever | ashby | workday | smartrecruiters | successfactors
+watchlist:
+  # --- Track 2 list (60), swept daily on LinkedIn by company name
+  - {name: "RHI Magnesita"}
+  - {name: "Tata Steel"}
+  - {name: "JSW Steel"}
+  - {name: "Hindalco"}
+  - {name: "UltraTech Cement"}
+  - {name: "Asian Paints"}
+  - {name: "Pidilite"}
+  - {name: "Saint-Gobain"}
+  - {name: "Schneider Electric"}
+  - {name: "Siemens"}
+  - {name: "Cummins India"}
+  - {name: "Thermax"}
+  - {name: "Apollo Tyres"}
+  - {name: "Mahindra"}
+  - {name: "Jindal Steel"}
+  - {name: "Hero MotoCorp"}
+  - {name: "Kajaria Ceramics"}
+  - {name: "Raychem RPG"}
+  - {name: "Havells"}
+  - {name: "Triveni Turbine"}
+  - {name: "Siemens Energy"}
+  - {name: "Godrej Agrovet"}
+  - {name: "Hindustan Unilever"}
+  - {name: "ITC Limited"}
+  - {name: "Marico"}
+  - {name: "Godrej Consumer Products"}
+  - {name: "Britannia"}
+  - {name: "Tata Consumer Products"}
+  - {name: "Nestle India"}
+  - {name: "Colgate-Palmolive", ats: successfactors, base: "https://jobs.colgate.com", keywords: "India"}
+  - {name: "Reckitt", ats: successfactors, base: "https://careers.reckitt.com", keywords: "India"}
+  - {name: "Mondelez"}
+  - {name: "PepsiCo"}
+  - {name: "Microsoft"}
+  - {name: "Salesforce", ats: workday, base: "https://salesforce.wd12.myworkdayjobs.com", tenant: "salesforce", site: "External_Career_Site", keywords: "India"}
+  - {name: "SAP"}
+  - {name: "Flipkart"}
+  - {name: "Cisco"}
+  - {name: "DP World"}
+  - {name: "Delhivery"}
+  - {name: "Blue Dart"}
+  - {name: "Shiprocket"}
+  - {name: "Deloitte"}
+  - {name: "EY"}
+  - {name: "KPMG"}
+  - {name: "PwC"}
+  - {name: "Accenture"}
+  - {name: "ICICI Bank"}
+  - {name: "Axis Bank"}
+  - {name: "HDFC Bank"}
+  - {name: "Kotak Mahindra Bank"}
+  - {name: "IndusInd Bank"}
+  - {name: "IDFC FIRST Bank"}
+  - {name: "Bajaj Finance"}
+  - {name: "National Stock Exchange"}
+  - {name: "BSE"}
+  - {name: "MCX"}
+  - {name: "Angel One"}
+  - {name: "CRISIL"}
+  - {name: "Cargill"}
+  # --- Startups / new-age employers with open job APIs (tested 30 Nov 2026)
+  - {name: "CRED", ats: lever, slug: "cred"}
+  - {name: "Meesho", ats: lever, slug: "meesho"}
+  - {name: "Zeta", ats: lever, slug: "zeta"}
+  - {name: "Paytm", ats: lever, slug: "paytm"}
+  - {name: "Groww", ats: greenhouse, slug: "groww"}
+  - {name: "HighRadius", ats: greenhouse, slug: "highradius"}
+  - {name: "InMobi", ats: greenhouse, slug: "inmobi"}
+  - {name: "Glance", ats: greenhouse, slug: "glance"}
+  - {name: "slice", ats: greenhouse, slug: "slice"}
+  - {name: "Atlan", ats: ashby, slug: "atlan"}
+  - {name: "Sarvam AI", ats: ashby, slug: "sarvam"}
+
+# ---------------------------------------------------------------- job-board emails
+# Naukri, IIMJobs, Instahyre, Indeed and Foundit block scrapers, so the radar reads their
+# job-alert EMAILS instead. In Gmail, create a filter that labels those emails "JobAlerts".
+email_alerts:
+  enabled: false              # turn on after adding GMAIL_USER and GMAIL_APP_PASSWORD secrets
+  imap_host: "imap.gmail.com"
+  label: "JobAlerts"
+  lookback_days: 2
+
+# ---------------------------------------------------------------- alerts
+alerts:
+  telegram: false             # set to true after adding TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets
+  instant_min_score: 7        # ping immediately for jobs scoring 7+ ...
+  instant_max_age_hours: 3    # ... that were posted in the last 3 hours
+  digest_min_score: 6         # the daily digest lists everything 6+ from the last 24 hours
+  max_instant_per_run: 8
+
+dashboard:
+  title: "Job Radar"
+  keep_days: 30               # older jobs drop off the dashboard

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Radar</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--muted:#5d6470;--line:#e3e6eb;--accent:#1f5eff;
+        --hi:#0f7b4d;--mid:#b26b00;--lo:#8a909b;--chip:#eef1f6}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--ink:#eceef2;--muted:#9aa2ae;
+        --line:#272b35;--accent:#6f97ff;--hi:#3ccf8e;--mid:#f0a93b;--lo:#7d8590;--chip:#222733}}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 14px 10px}
+  h1{font-size:18px;margin:0 0 2px}
+  .meta{color:var(--muted);font-size:12.5px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  .filters input[type=search]{flex:1 1 180px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
+  select,input[type=date]{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:13.5px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:var(--card);color:var(--muted);padding:7px 10px;font-size:13px;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#fff}
+  .stats{display:flex;gap:14px;margin-top:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .stats b{color:var(--ink)}
+  main{max-width:980px;margin:0 auto;padding:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:46px 1fr;gap:12px}
+  .score{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:17px;color:#fff}
+  .s-hi{background:var(--hi)}.s-mid{background:var(--mid)}.s-lo{background:var(--lo)}
+  .t{font-weight:650;font-size:15.5px}
+  .c{color:var(--muted);font-size:13.5px;margin-top:1px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .chip{background:var(--chip);border-radius:999px;padding:2px 8px;font-size:12px;color:var(--muted)}
+  .chip.new{background:#e7f8ef;color:#0f7b4d}.chip.warn{background:#fff3e0;color:#9a5b00}
+  @media (prefers-color-scheme:dark){.chip.new{background:#123826;color:#6fe0a8}.chip.warn{background:#3a2a10;color:#f6c271}}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;align-items:center}
+  .btn{display:inline-block;padding:6px 11px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13px;background:var(--card)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .track{display:flex;gap:6px;align-items:center;margin-left:auto}
+  .track label{font-size:12px;color:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:40px 10px}
+  .foot{color:var(--muted);font-size:12px;text-align:center;padding:16px}
+  @media (max-width:560px){header{position:static}.track{margin-left:0;width:100%}.card{grid-template-columns:40px 1fr}.score{width:40px;height:40px;font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Job Radar</h1>
+  <div class="meta" id="updated"></div>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Search role, company, city…">
+    <div class="seg" id="age">
+      <button data-h="3">3h</button><button data-h="24">24h</button><button data-h="72" class="on">3d</button><button data-h="168">7d</button><button data-h="0">All</button>
+    </div>
+    <select id="min"><option value="1">Score: all</option><option value="5">5+</option><option value="6">6+</option><option value="7" selected>7+</option><option value="8">8+</option></select>
+    <select id="city"><option value="">All cities</option><option>Bengaluru</option><option>Kolkata</option><option>Mumbai</option><option>Delhi NCR</option><option>Hyderabad</option><option>Pune</option><option>Chennai</option></select>
+    <select id="src"><option value="">All sources</option></select>
+    <select id="st"><option value="">Any status</option><option>New</option><option>Shortlisted</option><option>Applied</option><option>Interview</option><option>Rejected</option><option>Not a fit</option></select>
+    <a class="btn" id="exp" href="#">Export CSV</a>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+<main id="list"></main>
+<div class="foot">Status and follow-up dates are saved in this browser only. Use Export CSV to move them to your tracker.</div>
+<script>
+const JOBS = /*__DATA__*/[];
+const META = /*__META__*/{};
+const STATUSES = ["New","Shortlisted","Applied","Interview","Rejected","Not a fit"];
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("radar-track")||"{}") }catch(e){ return {} } },
+  set(v){ try{ localStorage.setItem("radar-track", JSON.stringify(v)) }catch(e){} }
+};
+let track = store.get(), maxAge = 72;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NCR = ["delhi","gurugram","gurgaon","noida"];
+
+function ageH(iso){ return iso ? (Date.now() - new Date(iso).getTime())/36e5 : null }
+function ageText(iso){
+  const h = ageH(iso); if (h === null) return "time unknown";
+  if (h < 1) return Math.max(1, Math.round(h*60)) + " min ago";
+  if (h < 48) return Math.round(h) + " h ago";
+  return Math.round(h/24) + " d ago";
+}
+function cls(s){ return s >= 7.5 ? "s-hi" : s >= 6 ? "s-mid" : "s-lo" }
+function cityMatch(loc, c){
+  const l = (loc||"").toLowerCase();
+  if (!c) return true;
+  if (c === "Bengaluru") return /bengaluru|bangalore/.test(l);
+  if (c === "Delhi NCR") return NCR.some(x => l.includes(x));
+  return l.includes(c.toLowerCase());
+}
+function rows(){
+  const q = $("#q").value.trim().toLowerCase(), min = +$("#min").value, city = $("#city").value,
+        src = $("#src").value, st = $("#st").value;
+  return JOBS.filter(j => {
+    const t = track[j.k] || {};
+    const status = t.status || "New";
+    const h = ageH(j.posted || j.first_seen);
+    if (maxAge && h !== null && h > maxAge) return false;
+    if (j.score < min) return false;
+    if (!cityMatch(j.location, city)) return false;
+    if (src && !j.sources.includes(src)) return false;
+    if (st && status !== st) return false;
+    if (q && !(j.title+" "+j.company+" "+j.location+" "+j.why.join(" ")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function draw(){
+  const list = rows();
+  $("#stats").innerHTML =
+    `<span><b>${list.length}</b> shown</span><span><b>${JOBS.filter(j=>ageH(j.posted||j.first_seen)<=24).length}</b> new in 24 h</span>` +
+    `<span><b>${JOBS.filter(j=>j.score>=7).length}</b> scoring 7+</span>` +
+    `<span><b>${Object.values(track).filter(t=>t.status==="Applied").length}</b> applied</span>`;
+  if (!list.length){ $("#list").innerHTML = `<div class="empty">No jobs match these filters. Try a wider time window or a lower score.</div>`; return; }
+  $("#list").innerHTML = list.map(j => {
+    const t = track[j.k] || {};
+    const fresh = ageH(j.posted) !== null && ageH(j.posted) < 3;
+    return `<div class="card">
+      <div class="score ${cls(j.score)}" title="Match score">${Math.round(j.score)}</div>
+      <div>
+        <div class="t">${esc(j.title)}</div>
+        <div class="c">${esc(j.company)} · ${esc(j.location || "location n/a")} · ${ageText(j.posted || j.first_seen)}</div>
+        <div class="chips">
+          ${fresh ? `<span class="chip new">fresh</span>` : ""}
+          ${j.repost ? `<span class="chip warn">repost</span>` : ""}
+          ${j.salary ? `<span class="chip">${esc(j.salary)}</span>` : ""}
+          ${j.applicants ? `<span class="chip">${esc(j.applicants)}</span>` : ""}
+          ${j.why.filter(w => !(fresh && w.startsWith("posted <"))).map(w => `<span class="chip">${esc(w)}</span>`).join("")}
+          <span class="chip">via ${esc(j.sources.join(" + "))}</span>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="${esc(j.apply)}" target="_blank" rel="noopener">Apply</a>
+          <a class="btn" href="${esc(j.hm)}" target="_blank" rel="noopener">Find hiring manager</a>
+          ${j.url && j.url !== j.apply ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Listing</a>` : ""}
+          <span class="track">
+            <select data-k="${j.k}" data-f="status">${STATUSES.map(s=>`<option ${s===(t.status||"New")?"selected":""}>${s}</option>`).join("")}</select>
+            <label>Follow up</label><input type="date" data-k="${j.k}" data-f="follow" value="${esc(t.follow||"")}">
+          </span>
+        </div>
+      </div></div>`;
+  }).join("");
+}
+document.addEventListener("change", e => {
+  const k = e.target.dataset.k, f = e.target.dataset.f;
+  if (!k) return;
+  track[k] = Object.assign(track[k] || {}, {[f]: e.target.value});
+  if (f === "status" && e.target.value === "Applied" && !track[k].follow){
+    const d = new Date(Date.now() + 5*864e5); track[k].follow = d.toISOString().slice(0,10);
+  }
+  store.set(track); draw();
+});
+["#q","#min","#city","#src","#st"].forEach(s => $(s).addEventListener("input", draw));
+$("#age").addEventListener("click", e => {
+  if (!e.target.dataset.h) return;
+  document.querySelectorAll("#age button").forEach(b => b.classList.remove("on"));
+  e.target.classList.add("on"); maxAge = +e.target.dataset.h; draw();
+});
+$("#exp").addEventListener("click", e => {
+  e.preventDefault();
+  const head = ["Score","Company","Role","Location","Sources","Posted","Apply link","Find hiring manager","Status","Follow-up date","Why it scored"];
+  const lines = [head].concat(rows().map(j => {
+    const t = track[j.k] || {};
+    return [j.score,j.company,j.title,j.location,j.sources.join(" + "),j.posted||"",j.apply,j.hm,t.status||"New",t.follow||"",j.why.join("; ")];
+  })).map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type:"text/csv"}));
+  a.download = "job-radar.csv"; a.click();
+});
+[...new Set(JOBS.flatMap(j => j.sources))].sort().forEach(s => $("#src").insertAdjacentHTML("beforeend", `<option>${esc(s)}</option>`));
+$("#title").textContent = META.title || "Job Radar";
+document.title = META.title || "Job Radar";
+if (META.updated){
+  const u = new Date(META.updated);
+  $("#updated").textContent = "Updated " + u.toLocaleString("en-IN", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) +
+    (META.last_run ? ` · last run: ${META.last_run.fetched} fetched, ${META.last_run.kept} kept, ${META.last_run.new} new` : "");
+}
+draw();
+</script>
+</body>
+</html>
