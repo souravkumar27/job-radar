@@ -259,9 +259,18 @@ def linkedin_details(http: Http, j: dict) -> None:
     jid = j["source_id"].replace("li-", "")
     if not jid.isdigit() or "www.linkedin.com" in http.blocked_hosts:
         return
-    r = http.get(f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{jid}")
+    if getattr(http, "details_refused", False):
+        return
+    try:  # one try only: this endpoint is throttled hard, so a refusal stops detail fetching for the run
+        r = http.s.get(f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{jid}", timeout=20)
+    except requests.RequestException:
+        return
     http._pause()
-    if r is None or r.status_code != 200:
+    if r.status_code in (429, 999):
+        http.details_refused = True
+        log("  LinkedIn refused job details this run; scoring from titles only")
+        return
+    if r.status_code != 200:
         return
     soup = BeautifulSoup(r.text, "html.parser")
     desc = soup.select_one(".show-more-less-html__markup") or soup.select_one(".description__text")
