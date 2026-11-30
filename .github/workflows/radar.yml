@@ -1,0 +1,48 @@
+name: job-radar
+
+on:
+  schedule:
+    - cron: "17 * * * *"     # every hour at :17 (UTC) - fast run
+    - cron: "41 2 * * *"     # 08:11 IST daily - full sweep + Telegram digest
+  workflow_dispatch:          # "Run workflow" button for manual runs
+    inputs:
+      mode:
+        description: "fast or full"
+        default: "fast"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: job-radar
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run radar
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          MODE="fast"
+          if [ "${{ github.event.schedule }}" = "41 2 * * *" ]; then MODE="full"; fi
+          if [ -n "${{ github.event.inputs.mode }}" ]; then MODE="${{ github.event.inputs.mode }}"; fi
+          python radar.py --mode "$MODE"
+      - name: Save results
+        run: |
+          git config user.name "job-radar-bot"
+          git config user.email "job-radar-bot@users.noreply.github.com"
+          git add data/jobs.db docs/
+          git diff --cached --quiet || git commit -m "radar: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
