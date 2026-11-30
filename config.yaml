@@ -178,9 +178,9 @@ linkedin:
   experience_levels: "2,3"     # 2 = entry, 3 = associate
   window_hours_fast: 6         # hourly runs look this far back
   window_hours_full: 72        # the daily sweep looks this far back
-  pages_per_query: 2           # 10 jobs per page
-  delay_seconds: [2.5, 5.0]    # random pause between requests (stay polite, avoid blocks)
-  fetch_descriptions_top_n: 12 # open the full posting for the best N new jobs per run
+  pages_per_query: 1           # 10 jobs per page; LinkedIn throttles cloud servers fast
+  delay_seconds: [7, 12]       # random pause between requests (LinkedIn refuses rapid requests)
+  fetch_descriptions_top_n: 6  # open the full posting for the best N new jobs per run
   queries:
     - '("key account manager" OR "key account executive" OR "business development manager" OR "pre-sales" OR presales OR "solutions consultant" OR "enterprise sales") NOT intern'
     - '("management trainee" OR "graduate trainee" OR "young leader" OR "leadership program") AND MBA'

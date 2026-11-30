@@ -68,6 +68,7 @@ class Http:
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-IN,en;q=0.9"})
         self.delay = delay
         self.blocked_hosts: set[str] = set()
+        self.refusals: dict[str, int] = {}   # consecutive refused requests per host
 
     def _pause(self):
         lo, hi = self.delay
@@ -79,21 +80,25 @@ class Http:
         if host in self.blocked_hosts:
             return None
         kw.setdefault("timeout", 25)
-        for attempt in range(3):
+        for attempt in range(2):
             try:
                 r = self.s.request(method, url, **kw)
             except requests.RequestException as e:
                 log(f"  ! {host}: {e.__class__.__name__}")
-                time.sleep(2 + attempt * 3)
+                time.sleep(3 + attempt * 5)
                 continue
             if r.status_code in (429, 999):
-                wait = 20 * (attempt + 1)
+                wait = 30 * (attempt + 1)
                 log(f"  ! {host} rate-limited ({r.status_code}); waiting {wait}s")
                 time.sleep(wait)
                 continue
+            self.refusals[host] = 0
             return r
-        self.blocked_hosts.add(host)
-        log(f"  ! {host} kept refusing; skipping it for the rest of this run")
+        # one refused request is skipped; only several in a row stop this host for the run
+        self.refusals[host] = self.refusals.get(host, 0) + 1
+        if self.refusals[host] >= 3:
+            self.blocked_hosts.add(host)
+            log(f"  ! {host} refused 3 requests in a row; skipping it for the rest of this run")
         return None
 
     def get(self, url, **kw):
@@ -196,6 +201,8 @@ def linkedin_search(http: Http, keywords: str, location: str, hours: int, levels
             params["f_E"] = levels
         url = ("https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?"
                + urlencode(params))
+        if "www.linkedin.com" in http.blocked_hosts:
+            break
         r = http.get(url)
         http._pause()
         if r is None or r.status_code != 200 or not r.text.strip():
@@ -250,7 +257,7 @@ def parse_linkedin_cards(html_text: str) -> list[dict]:
 def linkedin_details(http: Http, j: dict) -> None:
     """Open the public posting to read the description and the external apply link."""
     jid = j["source_id"].replace("li-", "")
-    if not jid.isdigit():
+    if not jid.isdigit() or "www.linkedin.com" in http.blocked_hosts:
         return
     r = http.get(f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{jid}")
     http._pause()

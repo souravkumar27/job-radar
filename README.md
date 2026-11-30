@@ -101,7 +101,7 @@ Windows Task Scheduler or macOS `launchd` can run it hourly.
 - **LinkedIn** may slow down or block requests from GitHub's servers. The radar pauses between
   requests and backs off when refused; if LinkedIn returns nothing for several runs, the other
   sources keep working. Reading LinkedIn this way is against LinkedIn's terms of use, so keep the
-  volume low (the defaults are about 25 requests an hour, plus about 60 for the daily company sweep) and don't log in from the script.
+  volume low (the defaults are about 15 requests an hour, 7-12 seconds apart, plus about 60 for the daily company sweep) and don't log in from the script.
 - **GitHub's hourly schedule** can start 5-20 minutes late at busy times. Public repos get
   Actions minutes free.
 - **Workday and SuccessFactors** sites differ per company; to add one, find its career site URL
